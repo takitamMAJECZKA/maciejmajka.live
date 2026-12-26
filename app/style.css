@@ -1,0 +1,39 @@
+﻿*{box-sizing:border-box}
+body{margin:0;color:#242042;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% 43%,#fff 0%,#f3f1ff 49%,#e6e2fc)}
+main{height:100dvh;min-height:640px;display:flex;flex-direction:column;text-align:center;padding:clamp(18px,3vh,36px) 4vw}
+header,strong,aside,p,span,nav,button{display:flex;align-items:center;justify-content:center}
+header{justify-content:space-between}
+strong{font-size:23px;letter-spacing:-1.1px;font-weight:900}
+b,h1{color:#6842eb}
+span{background:#6945ea;color:white;width:39px;height:39px;border-radius:13px;margin-right:10px;transform:rotate(-8deg)}
+aside{background:#ffffffab;border:1px solid white;padding:10px 16px;border-radius:30px;font-weight:bold;font-size:13px;gap:10px}
+i{background:#885aff;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #ede6ff}
+section{font-size:clamp(19px,2.7vh,30px);letter-spacing:-.04em;font-weight:700;margin-top:1vh}
+h1{font-size:clamp(49px,8vh,94px);line-height:1.04;margin:4px 0 0;letter-spacing:-.065em;font-weight:900}
+article{flex:1;min-height:0;position:relative}
+button{color:inherit;border:1px solid #fff;background:#ffffffce;cursor:pointer;box-shadow:0 5px 15px #39216b0d;transition:.2s}
+article button{position:absolute;bottom:5%;right:10%;width:44px;height:44px;border-radius:50%}
+p,small{color:#635f83;font-size:14px}
+p{gap:7px;margin:6px 0 2.5vh}
+p svg{width:17px}
+p svg+svg{margin-left:18px}
+nav{gap:10px}
+nav button{flex-direction:column;gap:9px;font-size:15px;font-weight:700;width:min(12vw,128px);height:clamp(76px,10vh,102px);border-radius:20px}
+nav svg{width:27px;height:27px}
+button:hover{transform:translateY(-3px);background:white}
+button[aria-pressed=true]{background:#6842eb;border-color:#7854ef;color:white;box-shadow:0 7px 20px #613ada47}
+small{display:block;margin-top:2.5vh}
+@media(max-width:800px){
+main{padding:16px 3vw;min-height:620px}
+strong{font-size:17px}span{width:31px;height:31px;margin-right:6px}
+aside{font-size:11px;padding:8px 10px}
+section{margin-top:24px}h1{font-size:11vw}
+nav{flex-wrap:wrap;gap:7px}
+nav button{width:23%;height:64px;font-size:12px;gap:4px;border-radius:14px}
+nav svg{width:22px}
+p{font-size:0;margin:0 0 12px;gap:0}p svg{display:none}
+p:after{content:"Obracaj palcem • Przybliżaj dwoma palcami";font-size:12px}
+article button{bottom:0;right:1%;width:36px;height:36px}
+small{font-size:12px;margin:15px auto 0}
+}
+article output{position:absolute;inset:48% 0 auto;pointer-events:none}

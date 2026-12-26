@@ -1,0 +1,9 @@
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:90: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
+00:08.032  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\auto.png'
+00:11.969  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\rear.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

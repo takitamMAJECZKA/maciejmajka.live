@@ -1,0 +1,21 @@
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+Warning: Object 'Maciej' has no evaluated Mesh data
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+17:58:38 | INFO: Starting glTF 2.0 export
+17:58:38 | INFO: Extracting primitive: 293448
+17:58:38 | INFO: Primitives created: 15
+17:58:38 | INFO: Extracting primitive: bbc3cd
+17:58:39 | INFO: Primitives created: 14
+17:58:39 | INFO: Finished glTF 2.0 export in 0.4852263927459717 s
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:90: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+00:12.063  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\auto.png'
+00:17.641  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\rear.png'
+
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

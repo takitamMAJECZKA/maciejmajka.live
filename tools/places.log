@@ -1,0 +1,65 @@
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+Warning: Object 'Maciej' has no evaluated Mesh data
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:00:30 | INFO: Starting glTF 2.0 export
+18:00:30 | INFO: Extracting primitive: 293448
+18:00:31 | INFO: Primitives created: 15
+18:00:31 | INFO: Extracting primitive: 15171b
+18:00:31 | INFO: Primitives created: 29
+18:00:31 | INFO: Finished glTF 2.0 export in 0.27179932594299316 s
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:90: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+00:09.547  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\dom.png'
+
+Warning: Object 'Maciej' has no evaluated Mesh data
+18:00:36 | INFO: Starting glTF 2.0 export
+18:00:36 | INFO: Extracting primitive: 293448.007
+18:00:36 | INFO: Primitives created: 15
+18:00:36 | INFO: Extracting primitive: 15171b.019
+18:00:36 | INFO: Primitives created: 18
+18:00:36 | INFO: Finished glTF 2.0 export in 0.2104344367980957 s
+00:14.953  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\szkola.png'
+
+Warning: Object 'Maciej' has no evaluated Mesh data
+18:00:42 | INFO: Starting glTF 2.0 export
+18:00:42 | INFO: Extracting primitive: 293448.014
+18:00:42 | INFO: Primitives created: 15
+18:00:42 | INFO: Extracting primitive: 15171b.034
+18:00:42 | INFO: Primitives created: 17
+18:00:42 | INFO: Finished glTF 2.0 export in 0.2810845375061035 s
+00:20.735  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\praca.png'
+
+Warning: Object 'Maciej' has no evaluated Mesh data
+18:00:48 | INFO: Starting glTF 2.0 export
+18:00:48 | INFO: Extracting primitive: 293448.021
+18:00:48 | INFO: Primitives created: 15
+18:00:48 | INFO: Extracting primitive: 15171b.040
+18:00:48 | INFO: Primitives created: 8
+18:00:48 | INFO: Finished glTF 2.0 export in 0.23790621757507324 s
+00:26.016  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\silownia.png'
+
+Warning: Object 'Maciej' has no evaluated Mesh data
+18:00:53 | INFO: Starting glTF 2.0 export
+18:00:53 | INFO: Extracting primitive: 293448.028
+18:00:53 | INFO: Primitives created: 16
+18:00:53 | INFO: Extracting primitive: 656355
+18:00:53 | INFO: Primitives created: 11
+18:00:53 | INFO: Finished glTF 2.0 export in 0.13488459587097168 s
+00:31.125  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\gory.png'
+
+Warning: Object 'Maciej' has no evaluated Mesh data
+18:00:58 | INFO: Starting glTF 2.0 export
+18:00:58 | INFO: Extracting primitive: 293448.035
+18:00:58 | INFO: Primitives created: 15
+18:00:58 | INFO: Extracting primitive: 656355.001
+18:00:58 | INFO: Primitives created: 12
+18:00:58 | INFO: Finished glTF 2.0 export in 0.2142643928527832 s
+00:36.094  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\nieznana.png'
+
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

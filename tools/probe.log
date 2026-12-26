@@ -1,0 +1,18 @@
+00:09.422  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\gory.png'
+00:13.844  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\maciej.png'
+Executing handler for get_scene_info
+Getting scene info...
+Scene info collected: 3 objects
+Handler execution complete
+{'name': 'Scene', 'object_count': 3, 'objects': [{'name': 'Cube', 'type': 'MESH', 'location': [0.0, 0.0, 0.0]}, {'name': 'Light', 'type': 'LIGHT', 'location': [4.08, 1.01, 5.9]}, {'name': 'Camera', 'type': 'CAMERA', 'location': [7.36, -6.93, 4.96]}], 'materials_count': 2}
+Executing handler for execute_code
+Handler execution complete
+{'executed': True, 'result': ''}
+Executing handler for get_scene_info
+Getting scene info...
+Scene info collected: 5 objects
+Handler execution complete
+{'name': 'Scene', 'object_count': 5, 'objects': [{'name': 'Part', 'type': 'MESH', 'location': [0.0, 0.0, 0.0]}, {'name': 'Maciej', 'type': 'EMPTY', 'location': [0.0, 0.07, 0.95]}, {'name': 'Part.082', 'type': 'MESH', 'location': [0.0, 0.0, 0.0]}, {'name': 'Part.001', 'type': 'MESH', 'location': [0.0, 0.0, -0.14]}, {'name': 'Area', 'type': 'LIGHT', 'location': [1.0, -3.0, 5.0]}], 'materials_count': 34}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

@@ -1,0 +1,25 @@
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+C:\Users\DELL\Documents\projects\maciejmajka.live\models.py:93: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
+00:08.093  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\auto.png'
+00:12.062  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\rear.png'
+00:15.172  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\front.png'
+00:18.172  render           | Saved: 'C:\Users\DELL\Documents\projects\maciejmajka.live\renders\hatch.png'
+RMS (px) 32.69244502884653 [ 4.63346582e-01  4.25676594e-02 -3.85479308e-02  4.94135626e+00
+  1.76602213e+03  9.79733529e+02  5.98128896e+02  3.70517339e+00
+  1.61510488e-01  2.78591561e-02  4.03526195e+00  1.78742914e+03
+  7.91744795e+02  7.22758445e+02 -1.22000000e+00 -2.58000000e-01
+  1.32000000e-01 -4.40000000e-01 -1.45000000e+00  6.80000000e-01
+  9.82000000e-01  0.00000000e+00]
+RMS (px) 22.36329987225246 [ 3.90481490e-01  6.96909298e-02 -2.53686641e-02  3.74976475e+00
+  1.24538466e+03  9.36146788e+02  5.81755644e+02  3.63777774e+00
+  1.22586164e-01 -2.54694126e-02  4.25568647e+00  1.89364694e+03
+  8.02493186e+02  7.42859774e+02 -1.08500000e+00 -1.58000000e-01
+  1.44447467e-01 -3.61324839e-01 -1.35800000e+00  5.96000000e-01
+  9.71946131e-01 -1.22320737e-02]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

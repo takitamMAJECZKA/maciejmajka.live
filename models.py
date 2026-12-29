@@ -1,4 +1,4 @@
-import bpy as b, bmesh, sys, os, random
+import bpy as b, bmesh, sys, os, random, time
 from math import *
 from mathutils import Vector as V, Matrix
 from mathutils.noise import fractal
@@ -59,23 +59,44 @@ def curve(keys,x):
    t=max(0,(x-a)/(d-a));l,k=keys[max(0,i-1)];h,j=keys[min(i+2,len(keys)-1)]
    return mix(y,z,t*t*(3-2*t))+(d-a)*t*(1-t)*((1-t)*(z-k)/(d-l)-t*(j-y)/(h-a))
  return keys[-1][1]
+def publish_file(source,destination):
+ # Windows viewers can briefly lock an open image while refreshing a thumbnail.
+ for attempt in range(20):
+  try:
+   os.replace(source,destination)
+   return
+  except PermissionError:
+   if attempt==19:raise
+   time.sleep(.25)
+
 def render(pos,target,scale,label,width=640):
+ if 'outfit' in args and not label.startswith('look-'):return
+ if 'portrait-only' in args and label!='maciej':return
+ if 'draft' in args and label!='maciej':width=min(width,560)
  b.ops.object.camera_add(location=pos);cam=s.camera=b.context.object
  cam.rotation_euler=(V(target)-V(pos)).to_track_quat('-Z','Y').to_euler()
  cam.data.clip_end=2000
  cam.data.lens=36*(V(target)-V(pos)).length/scale
  s.render.resolution_x=width;s.render.resolution_y=int(width*(.83 if label=='hatch' else .57 if car else .86));s.render.resolution_percentage=100
- s.render.filepath=os.path.abspath('renders/'+label+'.png');b.ops.render.render(write_still=True)
+ with TemporaryDirectory(dir=os.path.abspath('renders')) as staging:
+  output=os.path.join(staging,label+'.png')
+  s.render.filepath=output
+  b.ops.render.render(write_still=True)
+  publish_file(output,os.path.abspath('renders/'+label+'.png'))
  b.data.objects.remove(cam,do_unlink=True)
 def run(file):exec(compile(open(file+'.py',encoding='utf-8-sig').read(),file+'.py','exec'),globals())
 run('surfaces')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if 'outfit' in args and 'draft' not in args:args.append('draft')
 for scene in 'auto dom szkola praca silownia gory nieznana'.split():
  if args and scene not in args:continue
  b.ops.object.select_all(action='SELECT');b.ops.object.delete()
  random.seed(41);root=None;car=scene=='auto'
- run('astra' if car else 'places')
+ if 'outfit' not in args:
+  run('astra' if car else 'places')
+  if os.path.isfile('detail_'+scene+'.py'):run('detail_'+scene)
  run('person')
+ hips=root.location.copy()
  root=None
  b.ops.object.select_all(action='SELECT')
  for a in b.context.selected_objects:
@@ -95,14 +116,14 @@ for scene in 'auto dom szkola praca silownia gory nieznana'.split():
   with TemporaryDirectory(dir=os.path.dirname(destination)) as staging:
    output=os.path.join(staging,scene+'.glb')
    b.ops.export_scene.gltf(filepath=output,export_apply=True,export_meshopt_compression_enable=True,export_animation_mode='ACTIVE_ACTIONS')
-   os.replace(output,destination)
+   publish_file(output,destination)
  if 'export-only' in args:continue
- s.render.engine='CYCLES';s.cycles.samples=5 if 'draft' in args else 14;s.cycles.use_denoising=True
+ s.render.engine='CYCLES';s.cycles.samples=3 if 'draft' in args else 14;s.cycles.use_denoising=True
  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
  env.image=b.data.images.load(os.path.join(b.utils.resource_path('LOCAL'),'datafiles/studiolights/world/courtyard.exr'),check_existing=True)
  bg=nt.nodes.get('Background')
  nt.links.new(env.outputs[0],bg.inputs[0])
- bg.inputs[1].default_value=.48
+ bg.inputs[1].default_value=.48 if car else .35
  s.render.film_transparent=True
  s.render.image_settings.color_mode='RGBA'
  def softbox(position, power, width, height, color):
@@ -113,12 +134,14 @@ for scene in 'auto dom szkola praca silownia gory nieznana'.split():
   lamp.data.size=width
   lamp.data.size_y=height
   lamp.data.color=color
-  lamp.data.energy=power
+  lamp.data.energy=power*(1 if car else .86)
  softbox((2,-3.6,5.6),590,4.8,2.4,(1,.94,.86))
  softbox((-3.9,-2.1,2.8),245,2,3.8,(.82,.91,1))
  softbox((-.6,3.1,4.8),480,4.7,1.1,(1,.98,.95))
  floor_panel=box((0,0,-.055 if car else -.145),(100,100,.1),'858483',0)
  floor_panel.visible_camera=False
+ if 'outfit' in args:
+  render((.66,-1.96,hips.z+.59),(0,hips.y,hips.z+.36),1.13,'look-'+scene,720)
  if car:
   render((3.3,-7,2.1),(0,0,.72),4.96,'auto',900)
   render((-3,6,1.85),(0,0,.72),5,'rear',900)
@@ -126,4 +149,4 @@ for scene in 'auto dom szkola praca silownia gory nieznana'.split():
   render((-5.66,-1.23,1.72),(-1.47,0,.772),2.98,'hatch',1060)
  else:
   render((3.55,-6.5,2.85),(0,0,1.12),5.24,scene,840)
-  if scene=='gory':render((.48,-1.52,1.69),(0,0,1.54),.65,'maciej',720)
+  if scene=='gory' and ('draft' not in args or 'portrait-only' in args):render((.48,-1.52,1.69),(0,0,1.54),.65,'maciej',720)

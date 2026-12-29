@@ -1,6 +1,9 @@
 silver='b7c1cb';glass='344651';rim='e2ded6';red='a40a11'
-mat("87939e",.68,.145);mat(silver,.77,.24).node_tree.nodes.get("Principled BSDF").inputs["Coat Weight"].default_value=.48;mat(glass,.18,.09,.51);mat('78838a',.42,.18);mat('ff9917',.38,.22);mat(rim,.78,.26);mat(red,.32,.16)
-mat('a4b1bc',.9,.13)
+mat("87939e",.68,.145);mat(glass,0,.095,.56);mat('78838a',.42,.18);mat('ff9917',.38,.22);mat(rim,.78,.26);mat(red,.32,.16)
+paint=mat(silver,1,.32).node_tree.nodes.get("Principled BSDF").inputs
+paint["Coat Weight"].default_value=.58
+paint["Coat Roughness"].default_value=.14
+mat('a4b1bc',1,.13)
 import sys
 if os.getcwd() not in sys.path:sys.path.insert(0,os.getcwd())
 from fit_astra import fit
@@ -10,7 +13,7 @@ def width(x):
  return curve([(-2.123,.51),(-2.09,.692),(-2.02,.774),(-1.94,.823),(-1.72,.863),(-1.32,.875),(0,.869),(1.32,.875),(1.7,.842),(1.94,.76),(2.07,.62),(2.123,.42)],x)
 def belt(x):return waist*min(1,max(0,(2.123-abs(x))/.36))+curve([(-2.123,.948),(-1.87,.99),(-1.45,.978),(.85,.902),(1.6,.833),(2.123,.72)],x)
 def side(x,z):
- return width(x)+curve([(.14,-.084),(.28,-.037),(.55,-.009),(.74,.002),(.905,-.005),(.958,-.015),(.984,-.033),(1,-.068)],z/belt(x))
+ return width(x)+curve([(.14,-.094),(.23,-.053),(.34,-.032),(.51,-.021),(.73,.001),(.86,.003),(.921,-.003),(.955,-.012),(.977,-.034),(1,-.068)],z/belt(x))
 def floor(x):
  t=min(abs(x-a) for a in axles)
  return .16 if t>.36001 else .314+sqrt(max(0,.36**2-t*t))
@@ -19,16 +22,15 @@ xs=sorted(set([-1.81]+[round(x,6) for x in xs if x>-1.81]))
 def roof(x):return curve([(-2.02,.984),(-1.84,1.248),(-1.63,1.395),(-1.38,1.439),(-.65,1.467),(-.12,1.446),(.205,1.377),(.52,1.226),(.96,.96),(1.055,.905)],x)
 def cab(x,t,k):
  z=mix(belt(x),roof(x),t)
- return V((x,k*(width(x)-.068-.27*(z-belt(x))-.045*t**6),z))
+ return V((x,k*(width(x)-.068-.235*(z-belt(x))-.051*t**5+.016*sin(pi*t)),z))
 def shaped(x,t,k):
- if x< -1.521 or x>.891:
-  if x<0:x+=max(0,(x+2.02)/.5)*((quarter+1.52)*(1-t)**3+.115*t**7)
-  else:x-=max(0,(1.055-x)/.165)*.168*t
-  return cab(x,t,k)
+ # Keep identical coordinates along the shared jamb / window boundaries.
  if x<pillar-.041:
-  x+=max(0,(pillar-.041-x)/(1.52+pillar-.041))**5*((quarter+1.52)*(1-t)**3+.115*t**7)
- if x>pillar+.037:
-  x-=max(0,(x-pillar-.037)/(.89-pillar-.037))**5*.168*t
+  weight=(x+2.02)/.5 if x< -1.52 else ((pillar-.041-x)/(1.52+pillar-.041))**4
+  x+=weight*((quarter+1.52)*(1-t)**2+.136*t**7-.049*sin(pi*t))
+ elif x>pillar+.037:
+  weight=(1.055-x)/.165 if x>.89 else ((x-pillar-.037)/(.89-pillar-.037))**5
+  x-=weight*.168*t
  return cab(x,t,k)
 def crown(x,t):
  h=roof(x)-belt(x)
@@ -40,7 +42,7 @@ for k in [-1,1]:
   grid([[(x,k*y,z) for y in [.595,side(x,z)]] for x,z in arch],black)
   grid([[(X,k*(side(X,Z)+dy),Z) for dr,dy in [(0,.001),(.006,.011),(.014,.019),(.028,.021),(.047,.017),(.063,.008),(.079,.001)] for X,Z in [(x+dr*(x-a)/.36,z+dr*max(0,z-.314)/.36)]] for x,z in arch],silver)
  for lo,hi in [(-2.02,-1.52),(pillar-.041,pillar+.037),(.89,1.055)]:
-  grid([[shaped(mix(lo,hi,u),t,k) if lo< -1 or lo>.5 else cab(mix(lo,hi,u),t,k) for t in steps(14)] for u in steps(24)],black if lo==pillar-.041 else silver)
+  grid([[shaped(mix(lo,hi,u),t,k) if lo< -1 or lo>.5 else cab(mix(lo,hi,u),t,k) for t in steps(14)] for u in steps(24)],silver)
  def window(left,right,top,bottom,c):
   rows=[]
   for u in steps(48):
@@ -53,16 +55,22 @@ for k in [-1,1]:
   window(l,h,.92,.039,glass)
   for t in [.042,.919]:tube([shaped(mix(l,h,u),t,k) for u in steps(50)],.009,black)
   for x in [l,h]:tube([shaped(x,mix(.04,.92,u),k) for u in steps(16)],.009,black)
- tube([cab(-1.245,t,k)+V((0,k*.011,0)) for t in steps(10)],.012,trim)
- for fn in [lambda z:.825-.082*(z-.15)**3,lambda z:pillar+.025*(z-.16),lambda z:-.889-.76*(z-.15)]:
+ tube([cab(-1.197-.079*t,t,k)+V((0,k*.011,0)) for t in [.044+.868*u for u in steps(16)]],.012,trim)
+ def rear_jamb(z):
+  # Outside the pressed arch lip, ending at the rear quarter window.
+  return curve([(.208,-.901),(.37,-.948),(.523,-.994),(.676,-1.087),
+                (.828,-1.215),(.932,quarter+.042),(.986,quarter)],z)
+ for fn in [lambda z:.798-.028*(z-.15)**3,lambda z:pillar+.025*(z-.16),rear_jamb]:
   pts=[]
   for t in steps(32):
-   z=.164+t*(belt(fn(.96))-.164);x=fn(z)
+   z=.208+t*(belt(fn(.96))-.208);x=fn(z)
    if z>=floor(x)-.005:pts.append((x,k*(side(x,z)+.001),z))
   tube(pts,.0026,black)
+ tube([(x,k*(side(x,.208)+.002),.208) for x in [mix(-.901,.798,u) for u in steps(48)]],.002,trim)
+ tube([cab(pillar,t,k)+V((0,k*.002,0)) for t in steps(24)],.0019,trim)
  for x in [rear_handle,front_handle]:
   z=belt(x)-drop;y=side(x,z)
-  oval((x,k*(y+.001),z),(.057,.009,.038),'727f88',32)
+  oval((x,k*(y+.001),z),(.049,.006,.047),'939fa9',32)
   tube([(x+d,k*(y+offset),z-.002) for d,offset in [(-.091,.002),(-.078,.011),(-.063,.017),(-.032,.023),(.045,.023),(.069,.019),(.082,.01),(.091,.001)]],[.008,.014,.015,.015,.014,.014,.013,.006],silver,18)
   cyl((x-.068,k*(y+.007),z),(x-.068,k*(y+.026),z),.007,steel,16)
 
@@ -84,10 +92,10 @@ for k in [-1,1]:
   tube([shaped(mix(l,h,u),.044,k)+V((0,k*.011,0)) for u in steps(48)],.009,black)
   tube([shaped(mix(l,h,u),.91,k)+V((0,k*.009,0)) for u in steps(48)],.005,trim)
  # Belt-line side moulding follows the individual door skins.
- for left,right in [(-.968,pillar-.006),(pillar+.006,.724)]:
+ for left,right in [(-.948,pillar-.006),(pillar+.006,.724)]:
   def rub_strip(u,t):
    x=mix(left,right,u);z=.375-.042*x+t*.027
-   taper=min(1,(u if left<-.5 else 1-u)*7)
+   taper=min(1,(u if left<-.5 else 1-u)*18)
    return (x,k*(side(x,z)+.001+.017*sqrt(max(0,1-t*t))*taper),z)
   grid([[rub_strip(u,2*t-1) for t in steps(12)] for u in steps(44)],silver)
  for x in axles:
@@ -127,7 +135,7 @@ for k in [-1,1]:
   box((x+.19,.39*k,.412),(.51,.48,.13),trim,.06)
 box((.72,0,.78),(.48,1.46,.198),black,.094)
 tube([(.427+.05*sin(t),.37+.166*cos(t),.811+.155*sin(t)) for t in angles(52)+[0]],.018,black)
-tube([(-1.49,0,1.468),(-1.545,0,1.54),(-1.77,0,1.759)],[.011,.006,.003],black)
+tube([(-1.49,0,1.468),(-1.521,0,1.54),(-1.646,0,1.813)],[.011,.006,.003],black)
 
 # Front optics and bumper
 mat('a2acb5',.84,.215)

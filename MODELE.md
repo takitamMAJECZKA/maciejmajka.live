@@ -18,13 +18,17 @@ Kształt tylnej klapy, lamp i zderzaka w `tailgate.py` powstał na podstawie zdj
 
 ## Postać
 
+Pięć zdjęć Macieja posłużyło do modelowania twarzy, fryzury i strojów. Tekstura skóry powstaje proceduralnie. Zdjęcia nie są potrzebne do odtworzenia modeli. Kształt profilu i sylwetka poniżej pasa są przybliżone.
+
+Plik `wardrobe.py` dopasowuje rękawy i nogawki do pozy stawów. W domu Maciej ma jasny polar, w pracy zielony na białej koszulce, a na szlaku brązową kurtkę i oliwkowy plecak. Do kontroli stroju bez otoczenia użyj `-- dom praca gory outfit`. Opcja zapisuje tylko pliki `renders/look-*.png`. Do oceny twarzy służy `-- gory draft portrait-only`.
+
 `tools/head.json` zawiera wierzchołki i czworokąty głowy z grupy body siatki [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj). Do współrzędnych dodano przesunięcia z [caucasian-male-young](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/macrodetails/caucasian-male-young.target) oraz [universal-male-young-maxmuscle-averageweight](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target). Zachowano ściany, których wszystkie wierzchołki mają Y większe od 6,48. Wszystkie trzy zasoby są oznaczone CC0. Autorzy wymienieni w plikach to Data Collection AB, Joel Palmius, Jonas Hauquier i Manuel Bastioni.
 
 `tools/arm.json` pochodzi z tej samej siatki CC0 i używa obu wymienionych modyfikatorów. Obejmuje ściany, dla których każdy wierzchołek spełnia warunki X > 2,14, Y > 0,75 i X − 0,85 Y > −2,55. Skrypt `arms.py` odbija siatkę względem osi X i dopasowuje stawy do pozycji postaci w każdej scenie.
 
 ## Zdjęcia referencyjne
 
-Fotografie posłużyły do porównania kształtów, kolorów i wyposażenia. Modele nie zawierają kopii fotografii.
+Fotografie posłużyły do porównania kształtów, kolorów i wyposażenia. Dodatkowo scena sklepu wykorzystuje grafikę produktową i reklamową Żabki. Listę źródeł atlasu zawiera `detail_praca.py`.
 
 - [Astra H 2005, przód i tył](https://qesot.com/cars/en/product/2352/)
 - [Strefa kas Żabki](https://www.wiadomoscihandlowe.pl/tylko-w-naszym-portalu/zabka-stawia-na-wspolprace-z-e-commerce-w-sklepach-mozna-odbierac-zakupy-z-zalando-2418592)
@@ -34,4 +38,5 @@ Fotografie posłużyły do porównania kształtów, kolorów i wyposażenia. Mod
 - [Ławka, hantle i stojaki](https://mosir-kamien.pl/cms/2663)
 - [Zimowy szlak](https://www.szlaki.net.pl/szlak.php?id=241145)
 - [Drogowskazy na Hali Gąsienicowej](https://mapa-turystyczna.pl/photo/10634)
-- [Krótka blond fryzura](https://www.pinterest.com/pin/673358581824224746/)
+- [Astra H, pięciodrzwiowy hatchback od tyłu](https://commons.wikimedia.org/wiki/File:Opel_Astra_H_F%C3%BCnft%C3%BCrer_Heck.JPG)
+- [Ławka treningowa](https://www.roguefitness.com/rogue-westside-bench-2-0) i [talerze](https://www.roguefitness.com/rogue-kg-competition-plates)

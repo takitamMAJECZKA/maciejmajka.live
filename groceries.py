@@ -1,6 +1,11 @@
 # Convenience store checkout. Blender units are metres, customer faces +Y.
 from functools import lru_cache
 
+# Collect photo prints for detail_praca, which owns the packed material and UVs.
+shop_prints=[]
+def shop_print(name,x,y,z,w,h,lit=False):
+    shop_prints.append((name,lit,[[(x+w*u,y,z+h*v) for u in (-.5,.5)] for v in (-.5,.5)]))
+
 green='00663f'
 lime='a9d322'
 oak='c19869'
@@ -10,11 +15,11 @@ ivory='f6f1dc'
 glass_panel='bbe8e5'
 mat(satin,1,.33)
 mat(green,0,.32)
-mat(glass_panel,0,.095,.15)
+mat(glass_panel,0,.095,.065)
 mat('111e20',0,.15)
 mat('c2cecc',1,.21)
 mat('4a5b56',0,.32)
-for light_color,strength in [('fff3da',3),('e8fbff',1.25),('fcf6ed',.55)]:
+for light_color,strength in [('fff3da',6),('e8fbff',1.25),('fcf6ed',.55)]:
     shader=mat(light_color).node_tree.nodes['Principled BSDF'].inputs
     shader['Emission Color'].default_value=shader['Base Color'].default_value
     shader['Emission Strength'].default_value=strength
@@ -66,7 +71,7 @@ for row in range(5):
         paper=['a62620','f6e8c1','1e2125','f6f6ec','15573b','ebc780','242728'][family]
         ink=ivory if family in [0,2,4,6] else graphite
         mat(bottle,0,.14)
-        h=[.298,.327,.278,.303,.302,.317,.302][family]
+        h=[.298,.327,.278,.303,.302,.317,.302][family]+.008*cos(j*2.7)
         r=[.044,.039,.045,.042,.041,.039,.044][family]
         y=.866
         turned(x,y,z,[(.014,0),(.015,r*.87),(.024,r),(.63*h,r),(.69*h,.91*r),
@@ -77,20 +82,37 @@ for row in range(5):
             radius=r+.002 if level<.16 else .0165
             turned(x,y,z,[(level,radius),(level+.005,radius)],'d2ab5b',12)
         print_label(['XV','GIN','OAK','ICE','DRY','XO','XX'][family],(x,y-r-.002,z+.116),.022,ink)
-        box((x,.737,z),(.089,.008,.031),'f9eabe',0)
-        if j%2==0:
+        box((x,.737,z),(.096,.008,.031),'ffcf1c' if j%5==1 else 'f9f6ec',0)
+        if j%2==0 or j%5==1:
             print_label(['39,99','24,99','42,50','33,99'][j//2%4],(x,.731,z),.018,black)
-# Narrow shelf display to the right of the checkout.
-for i in range(10):
-    z=.175+i*.181
-    box((1.378,.925,z),(.518,.358,.018),trim,0)
+# Refrigerated drinks bay with lit mullions, price channels and a return grille.
+box((1.378,.928,1.103),(.52,.367,1.875),'c2cecc',.008)
+box((1.378,.742,1.114),(.487,.012,1.798),'646d69',0)
+for x in [1.124,1.631]:
+    box((x,.645,1.105),(.027,.209,1.889),graphite,.004)
+    box((x,.534,1.118),(.009,.007,1.78),'fff3da',0)
+for i in range(7):
+    z=.211+i*.257
+    box((1.378,.644,z),(.494,.213,.015),steel,0)
+    box((1.378,.532,z),(.498,.012,.034),white,0)
+    shop_print('shelf',1.378,.523,z,.495,.034)
     for j in range(6):
-        x=1.169+j*.083
-        shade=['2a3940','68838a','e9e9de','b84533','3f6753'][(j//2+i)%5]
-        box((x,.834,z+.079),(.078,.11,.14),shade,0)
-        box((x,.775,z+.096),(.071,.004,.046),ivory,0)
-        box((x,.771,z+.098),(.051,.002,.009),trim,0)
-    box((1.378,.748,z+.014),(.52,.009,.021),steel,0)
+        x=1.181+j*.079
+        tint,wrap,cap=[('391c14','ce2120','bc211b'),('eb9f29','ff7622','48a241'),
+                       ('bddfdf','308dd1','12519d'),('992239','e85883','763477'),
+                       ('5b9e46','dae543','348842')][(j//3+i*2)%5]
+        mat(tint,0,.19)
+        y=.617+.006*sin(j+i)
+        turned(x,y,z,[(.008,.027),(.015,.034),(.068,.032),(.084,.03),
+                      (.135,.03),(.156,.034),(.176,.03),(.202,.014),(.217,.014)],tint,12)
+        turned(x,y,z,[(.079,.031),(.137,.031)],wrap,12)
+        turned(x,y,z,[(.21,.016),(.231,.016),(.231,0)],cap,12)
+        oval((x,y-.031,z+.11),(.02,.002,.009),white,8)
+box((1.378,.516,1.111),(.495,.006,1.817),glass_panel,0)
+box((1.378,.626,.102),(.517,.229,.193),graphite)
+for i in range(7):
+    box((1.378,.506,.039+i*.018),(.453,.008,.006),steel,0)
+print_label('NAPOJE',(1.37,.841,2.222),.092)
 
 # Two stepped banks of sweets. The front lip follows each inclined tray.
 box((-.44,-.644,.45),(2.314,.623,.90),oak,.013)
@@ -106,29 +128,34 @@ for shelf_x,count in [(-1.194,7),(-.398,7),(.358,6)]:
         front=-1.292+i*.014
         box((shelf_x,front+.145,z),(width,.301,.019),graphite,.003).rotation_euler.x=.102
         box((shelf_x,front,z+.013),(width,.017,.041),trim,.002)
+        if i%2==0:
+            shop_print('shelf',shelf_x,front-.011,z+.013,width,.04)
         for j in range(count):
             x=shelf_x+(j-(count-1)/2)*width/count
             flavor=(int(5*shelf_x)+j//2+i*3)%8
-            color=['af2025','faaf1b','13569b','873467','d5631e','62a424','542e26','287572'][flavor]
-            title=['CRISP','NUTS','MAX','FIT','POP','CHOC','GO','MINT'][flavor]
-            y=front+.094
+            y=front+.094+.007*sin(j*4+i)
+            bag='beans' if (j//3+i+int(shelf_x*3))%2 else 'bake'
             if (i==3 or shelf_x<-.9) and i!=1:
                 # Heat-sealed pillow bags, with folded side panels and crimped ends.
                 levels=[(.023,.042,.008),(.036,.043,.012),(.053,.046,.039),
                         (.104,.051,.041),(.163,.045,.022),(.174,.048,.004),(.184,.048,.004)]
                 grid([[(x+w*cos(a),y+d*sin(a)+.21*(h-.096),z+h) for a in angles(12)]
-                      for h,w,d in levels],color,True)
+                      for h,w,d in levels],'116347' if bag=='beans' else 'ba2319',True)
+                # Follow the same twelve-sided cross sections as the foil.
+                shop_prints.append((bag,False,[[
+                    (x+w*cos(a),y+(d+.0008)*sin(a)+.21*(h-.096),z+h)
+                    for a in angles(12)[7:12]] for h,w,d in levels[1:-1]]))
                 box((x,y+.018,z+.179),(.095,.009,.004),'d8a95b',0)
-                print_label(title,(x,y-.043,z+.116),.024)
-                oval((x,y-.04,z+.079),(.021,.005,.012),'ebc684',8)
             else:
-                for layer in range(3):
-                    a=z+.045+.045*layer
-                    box((x,y,a),(.101,.136,.042),color,.004)
-                    box((x,y-.069,a),(.006,.004,.038),ivory,0)
-                print_label(title,(x,y-.073,z+.089),.024)
-            box((x,front-.011,z+.013),(.079,.005,.027),'ffe292',0)
-            print_label(['2,99','4,49','3,99','1,99'][flavor%4],(x,front-.015,z+.013),.018,black)
+                bar=['blue','orange','purple'][(j//2+i+int(shelf_x*4))%3]
+                foil={'blue':'193d8e','orange':'f16718','purple':'774f97'}[bar]
+                for layer in range(2+(j+i)%3):
+                    a=z+.041+.033*layer
+                    box((x,y,a),(.101,.136,.031),foil,.003)
+                    shop_print(bar,x,y-.0685,a,.099,.027)
+            if i%2==0:continue
+            box((x,front-.011,z+.013),(.088,.005,.031),['fefcf3','ffca25','fefcf3','fa632c'][flavor%4],0)
+            print_label(['2,99','4,49','3,99','1,99'][flavor%4],(x,front-.015,z+.013),.022,black)
         tube([(shelf_x-width/2,front+.02,z+.057),(shelf_x+width/2,front+.02,z+.057)],.004,steel,6)
 
 
@@ -146,8 +173,6 @@ box((-.494,-.606,1.342),(.321,.003,.055),green,0)
 print_label('Do zapłaty',(-.494,-.611,1.341),.033)
 print_label('12,99 zł',(-.494,-.609,1.263),.072,'fcf6ed')
 print_label('Dziękujemy!',(-.494,-.61,1.208),.019,white)
-for i in range(7):
-    box((-.886,-.597,1.245+.012*i),(.218,.006,.005),trim,0)
 box((-.436,-.918,1.02),(.156,.152,.105),black,.018)
 box((-.436,-.936,1.097),(.159,.066,.235),trim,.016).rotation_euler.x=-.46
 box((-.436,-.994,1.148),(.13,.009,.098),'60918a').rotation_euler.x=-.46
@@ -179,6 +204,25 @@ for x in [.209,.693]:
 box((.451,-.925,1.223),(.488,.007,.251),glass_panel,0)
 box((.451,-.672,1.353),(.513,.541,.026),graphite)
 box((.451,-.899,1.333),(.438,.021,.009),'fff3da',0)
+for j in range(3):
+    x=.454+j*.096
+    turned(x,-.604,1.367,[(0,.036),(.012,.041),(.159,.041),(.18,.022),(.19,.019)],
+           ['b12516','ebb325','e8d8ae'][j])
+    turned(x,-.604,1.367,[(.186,.023),(.206,.023),(.21,.013),(.25,.004),(.25,0)],ivory)
+    turned(x,-.604,1.367,[(.049,.042),(.119,.042)],green)
+    brand(x,-.648,1.452,.022)
+
+# Red fascia and standing promotional card from the cafe checkout reference.
+box((.451,-.951,1.344),(.506,.017,.06),'b92914',.003)
+shop_print('oven',.451,-.961,1.344,.498,.054)
+box((-1.534,-.633,1.113),(.18,.014,.278),green,.004)
+box((-1.534,-.637,.98),(.19,.132,.014),graphite,.003)
+shop_print('shop',-1.534,-.641,1.118,.17,.252)
+# Banded paper trays and fanned napkins next to the till.
+box((-1.179,-.818,1.015),(.194,.105,.093),green,.004)
+for j in range(9):
+    box((-1.179,-.856+.009*j,1.093),(.164,.006,.136+.006*cos(j)),ivory,.001).rotation_euler.x=.024*(j-4)
+brand(-1.179,-.873,1.02,.049)
 
 # Oak coffee island with inset cup dispensers, service hatch and removable tray.
 box((1.192,-.764,.46),(.918,.884,.914),oak,.018)
@@ -198,10 +242,6 @@ for x in [.95,1.19,1.43]:
 box((1.193,-.578,1.418),(.612,.457,.526),graphite,.022)
 box((1.193,-.825,1.573),(.589,.078,.214),black,.011)
 box((1.193,-.867,1.583),(.493,.009,.147),'111e20')
-brand(1.193,-.874,1.604,.075)
-for j in range(5):
-    x=1.032+j*.08
-    cyl((x,-.87,1.523),(x,-.882,1.523),.014,'e8fbff',12)
 for x in [1.029,1.356]:
     box((x,-.578,1.763),(.277,.278,.154),'45372e',.019)
     box((x,-.578,1.845),(.28,.281,.02),black,.004)
@@ -215,18 +255,13 @@ turned(1.19,-.878,1.165,[(0,.035),(.112,.05),(.116,.05),(.116,.044),(.007,.03)],
 turned(1.19,-.878,1.165,[(.11,.051),(.116,.051)],white)
 # Suspended menu with a café cup illustration
 box((.859,-.41,2.139),(.903,.066,.527),trim,.013)
-box((.859,-.448,2.147),(.861,.013,.466),'144838')
-box((.859,-.448,2.393),(.903,.031,.045),'82bd23')
-box((1.119,-.458,2.142),(.314,.012,.428),'f5edcb')
-print_label('kawa z mlekiem',(1.119,-.468,2.309),.043,black)
-print_label('na dobry dzień',(1.119,-.469,1.971),.043,black)
-box((1.116,-.472,2.125),(.157,.012,.141),green,.005)
-oval((1.116,-.478,2.191),(.08,.013,.021),'d69344')
-tube([(1.209+.032*cos(a),-.476,2.13+.037*sin(a)) for a in angles(24)+[0]],.008,green)
-brand(.692,-.461,2.311,.088)
-for i,(name,price) in enumerate([('Espresso','5,99'),('Cappuccino','8,99'),('Latte','9,99'),('Americano','7,99')]):
-    print_label(name,(.558,-.463,2.198-.069*i),.034)
-    print_label(price,(.877,-.463,2.198-.069*i),.035,'c9df81')
+shop_print('meal',.859,-.446,2.139,.874,.436,True)
+box((.859,-.448,2.393),(.903,.031,.023),'82bd23')
+shop_print('coffee',1.193,-.874,1.583,.478,.144,True)
+shop_print('fries',-.886,-.601,1.279,.344,.186,True)
+for x,name in [(.973,'shop'),(1.415,'food')]:
+    box((x,-1.23,.402),(.39,.016,.509),graphite,.004)
+    shop_print(name,x,-1.24,.402,.37,.484)
 for x in [.52,1.206]:
     tube([(x,-.41,2.388),(x,-.41,2.46),(x,.005,2.46)],.011,black)
 box((0,.006,2.47),(3.036,.051,.041),trim)

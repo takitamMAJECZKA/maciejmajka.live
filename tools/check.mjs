@@ -15,11 +15,16 @@ for(const name of ['auto','dom','szkola','praca','silownia','gory','nieznana']){
  const {scene,animations}=await new GLTFLoader().setMeshoptDecoder(typeof MeshoptDecoder==='function'?MeshoptDecoder():MeshoptDecoder).parseAsync(Uint8Array.from(data).buffer,'')
  let mapped=0
  let portraitFound=false
+ const textures=new Set()
  scene.traverse(obj=>{
   if(obj.material?.map){
    const map=obj.material.map
    const uv=obj.geometry.getAttribute(map.channel ? 'uv'+map.channel : 'uv')
    assert(uv && map.image.width>0)
+   textures.add(obj.material.name)
+   if(name==='praca' && ['fffefa','fefffc'].includes(obj.material.name)){
+    assert(uv.array.some(value=>value!==uv.array[0]),'missing checkout atlas UVs')
+   }
    if(obj.material.name==='d89c78'){
     const values=uv.array
     assert(map.channel===1 && values.some(value=>value!==values[0]),name+' portrait UV')
@@ -29,6 +34,9 @@ for(const name of ['auto','dom','szkola','praca','silownia','gory','nieznana']){
   }
  })
  assert(portraitFound,name+' missing face texture')
+ const jacket={dom:'deddd8',praca:'164633',gory:'492e29',szkola:'232933',nieznana:'252831'}[name]
+ if(jacket)assert(textures.has(jacket),name+' missing outerwear texture')
+ if(name==='praca')assert(textures.has('fffefa') && textures.has('fefffc'),'missing checkout graphics')
  assert(mapped>0,name+' has no mapped surfaces')
  const body=scene.getObjectByName('Maciej')
  assert(body && animations.length)

@@ -50,7 +50,7 @@ def arm(k,shoulder,elbow,wrist):
   else:points.append(pos.lerp(wrist+offset*.83,t))
  obj=mesh(points,arm_faces if k>0 else [f[::-1] for f in arm_faces],skin)
  obj.modifiers.new('Anatomy','SUBSURF').levels=1
- if k==1 and not gym:
+ if k==1 and not gym and not coat:
   axis=(wrist-elbow).normalized();p=wrist-.042*axis
   cyl(p-.014*axis,p+.014*axis,.039,'192127')
   outward=(V((1,0,0))-axis*axis.x).normalized()

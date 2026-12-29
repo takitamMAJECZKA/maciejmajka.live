@@ -1,79 +1,168 @@
-'use client'
-import {useState,useEffect,Suspense} from 'react'
-import {Canvas,useThree} from '@react-three/fiber'
-import {OrbitControls,useGLTF,ContactShadows,useAnimations} from '@react-three/drei'
-import {Box,House,GraduationCap,BriefcaseBusiness,Dumbbell,Car,MountainSnow,CircleQuestionMark,RotateCcw,Move,ZoomIn} from 'lucide-react'
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
-import {PMREMGenerator} from 'three'
+﻿'use client'
 
-function Studio(){
- const {gl,scene}=useThree()
- useEffect(()=>{
-  const generator=new PMREMGenerator(gl)
-  const studio=new RoomEnvironment()
-  const map=generator.fromScene(studio,.035)
-  scene.environment=map.texture
-  scene.environmentIntensity=.83
-  generator.dispose()
-  studio.dispose()
-  return ()=>{scene.environment=null;map.dispose()}
- },[scene,gl])
- return null
-}
-const data=[
-['dom','Dom','w domu',House],['szkola','Szkoła','w szkole',GraduationCap],['praca','Praca','w pracy',BriefcaseBusiness],['silownia','Siłownia','na siłowni',Dumbbell],['auto','Auto','w aucie',Car],['gory','Góry','w górach',MountainSnow],['nieznana','Nie wiadomo','kto wie gdzie?',CircleQuestionMark]]
-function Model({id,onReady}){
- const {scene,animations}=useGLTF('/models/'+id+'.glb',false)
- const {actions}=useAnimations(animations,scene)
- const car=id==='auto'
- const {width,height}=useThree(s=>s.size)
- const camera=useThree(s=>s.camera)
- useEffect(()=>{
-  scene.traverse(obj=>{
-   if(!obj.isMesh)return
-   obj.castShadow=!obj.material.transparent
-   obj.receiveShadow=true
-   if(obj.material.transparent)obj.material.depthWrite=false
-  })
-  const action=actions[animations[0]?.name]
-  action?.reset().play()
-  onReady(id)
-  return ()=>{action?.stop()}
- },[id,scene,actions,animations,onReady])
- useEffect(()=>{
-  camera.position.set(...(car?[4.4,1.97,9]:[4,3.8,9]))
-  camera.lookAt(0,0,0)
-  camera.zoom=Math.min(width/(car?5:4.85),height/(car?2.75:4.11))
-  camera.updateProjectionMatrix()
- },[camera,width,height,car])
- return <group position={[0,car?-.73:-1.08,0]}><primitive object={scene}/></group>
-}
-export default function Page(){
- const [i,set]=useState(0),[key,reset]=useState(0)
- const [ready,setReady]=useState(null)
- const [id,,label]=data[i]
- return <main>
- <header><strong><span><Box/></span>maciejmajka<b>.live</b></strong><aside><i/> Tryb podglądu</aside></header>
- <section>Maciej byłby teraz:<h1 aria-live='polite'>{label}</h1></section>
- <article>
- {ready!==id && <output>Ładowanie…</output>}
- <Canvas shadows orthographic camera={{position:[4,4.7,9],zoom:85,near:.1,far:60}} gl={{alpha:true}} onCreated={({gl})=>gl.setClearAlpha(0)}>
- <Studio/>
- <hemisphereLight intensity={.64} groundColor="#c9bbad"/>
- <directionalLight castShadow position={[3,6,4]} intensity={1.85} shadow-mapSize={[1536,1536]} shadow-normalBias={.012} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3}/>
- <Suspense fallback={null}><Model key={id+key} id={id} onReady={setReady}/></Suspense>
- <ContactShadows position={[0,id==="auto"?-.735:-1.18,0]} scale={10} opacity={.45} blur={2.6} far={4}/>
- <OrbitControls key={key} enablePan={false} minZoom={20} maxZoom={650} maxPolarAngle={1.63}/>
- </Canvas>
- <button title="Przywróć widok" onClick={()=>reset(key+1)}><RotateCcw size={19}/></button>
- </article>
- <footer><p><Move/> Przeciągnij, aby obrócić <ZoomIn/> Scroll, aby przybliżyć</p>
- <nav>{data.map(([k,name,,Icon],n)=><button key={k} aria-pressed={i===n} onClick={()=>{if(i!==n){setReady(null);set(n)}}}><Icon/>{name}</button>)}</nav>
- <small>Podgląd — klikaj statusy i zobacz, jak to będzie wyglądać.</small></footer>
- </main>
+import { Component, Suspense, useEffect, useRef, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { ContactShadows, OrbitControls, useAnimations, useGLTF } from '@react-three/drei'
+import { ArrowLeft, ArrowRight, Eye, MapPin, Minus, Plus, RotateCcw, Rotate3D, UserRound, Car } from 'lucide-react'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { PMREMGenerator } from 'three'
+import { frameModel, framePortrait } from './framing.mjs'
+
+const places = [
+  ['dom', 'Dom', 'W domu'],
+  ['szkola', 'Szkoła', 'W szkole'],
+  ['praca', 'Praca', 'W Żabce'],
+  ['silownia', 'Siłownia', 'Na siłowni'],
+  ['auto', 'Auto', 'W aucie'],
+  ['gory', 'Góry', 'W górach'],
+  ['nieznana', 'Nie wiadomo', 'Kto wie gdzie?']
+]
+
+function Studio() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const generator = new PMREMGenerator(gl)
+    const studio = new RoomEnvironment()
+    const map = generator.fromScene(studio, .028)
+    scene.environment = map.texture
+    scene.environmentIntensity = .78
+    generator.dispose()
+    studio.dispose()
+    return () => {
+      scene.environment = null
+      map.dispose()
+    }
+  }, [scene, gl])
+  return <>
+    <hemisphereLight intensity={.48} groundColor="#c8b7a3" />
+    <directionalLight castShadow position={[3, 6, 4]} color="#fff4e8" intensity={2.1}
+      shadow-mapSize={[2048, 2048]} shadow-normalBias={.006} shadow-bias={-.00012}
+      shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} />
+    <directionalLight position={[-4, 3, -4]} color="#deeaff" intensity={1.18} />
+  </>
 }
 
+function Model({ id, onReady, view, controls, reset }) {
+  const { scene, animations } = useGLTF('/models/' + id + '.glb', false)
+  const { actions } = useAnimations(animations, scene)
+  const { camera, gl, size: { width, height } } = useThree()
+  const car = id === 'auto'
+  useEffect(() => {
+    scene.traverse(obj => {
+      if (!obj.isMesh) return
+      obj.castShadow = !obj.material.transparent
+      obj.receiveShadow = true
+      if (obj.material.transparent) obj.material.depthWrite = false
+      if (obj.material.map) obj.material.map.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+    })
+    const action = actions[animations[0]?.name]
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) action?.reset().play()
+    onReady(id)
+    return () => action?.stop()
+  }, [id, scene, actions, animations, onReady, gl])
 
+  useEffect(() => {
+    const orbit = controls.current
+    if (!orbit) return
+    const rear = view === 'rear'
+    orbit.target.set(rear ? -1.47 : 0, 0, 0)
+    if (view === 'portrait') {
+      framePortrait(camera, scene, width, height, orbit.target)
+    } else frameModel(camera, scene, width, height, car, rear)
+    orbit.update()
+  }, [camera, width, height, car, view, scene, controls, reset])
 
+  return <group position={[0, car ? -.73 : -1.08, 0]}><primitive object={scene} /></group>
+}
 
+class SceneBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidUpdate(previous) {
+    if (this.state.failed && previous.id !== this.props.id) this.setState({ failed: false })
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
 
+function Tool({ label, children, ...props }) {
+  return <button aria-label={label} title={label} {...props}>{children}</button>
+}
+
+export default function Page() {
+  const [index, setIndex] = useState(0)
+  const [ready, setReady] = useState(null)
+  const [view, setView] = useState('full')
+  const [reset, setReset] = useState(0)
+  const [rotating, setRotating] = useState(false)
+  const controls = useRef(null)
+  const [id, , label] = places[index]
+  const loaded = ready === id
+  const portrait = ['praca', 'gory', 'nieznana'].includes(id)
+
+  function restore() {
+    setRotating(false)
+    setView('full')
+    setReset(n => n + 1)
+  }
+
+  function select(next) {
+    restore()
+    if (next === index) return
+    setReady(null)
+    setIndex(next)
+  }
+
+  function zoom(factor) {
+    const orbit = controls.current
+    if (!orbit) return
+    const position = orbit.object.position
+    position.sub(orbit.target).multiplyScalar(factor).add(orbit.target)
+    orbit.update()
+  }
+
+  const still = <img className="still" src={`/previews/${id}.webp`} alt={label} />
+  return <main>
+    <header>
+      <strong><MapPin size={31} strokeWidth={2.6} />maciejmajka<b>.live</b></strong>
+      <aside><Eye size={16} /> Tryb podglądu</aside>
+    </header>
+    <section>
+      Gdzie jest Maciej?
+      <h1 aria-live="polite">{label}{id !== 'nieznana' && <b>.</b>}</h1>
+    </section>
+    <article aria-label="Interaktywny model 3D">
+      <SceneBoundary id={id} fallback={still}>
+        {!loaded && <div className="loading" role="status">{still}<span>Ładowanie 3D…</span></div>}
+        <Canvas shadows dpr={[1, 2]} camera={{ position: [4, 4.7, 9], fov: 26, near: .025, far: 150 }}
+          gl={{ alpha: true, antialias: true }} fallback={still} style={{ opacity: loaded ? 1 : 0 }}>
+          <Studio />
+          <OrbitControls ref={controls} enablePan minDistance={.45} maxDistance={70}
+            autoRotate={rotating} autoRotateSpeed={1.3} maxPolarAngle={1.63} onStart={() => setRotating(false)} />
+          <Suspense fallback={null}>
+            <Model key={id} id={id} view={view} onReady={setReady} controls={controls} reset={reset} />
+          </Suspense>
+          <ContactShadows position={[0, id === 'auto' ? -.735 : -1.18, 0]} scale={9} opacity={.55} blur={2.1} far={3.6} />
+        </Canvas>
+      </SceneBoundary>
+      <Tool className="prev" label="Poprzednie miejsce" onClick={() => select((index + places.length - 1) % places.length)}><ArrowLeft /></Tool>
+      <Tool className="next" label="Następne miejsce" onClick={() => select((index + 1) % places.length)}><ArrowRight /></Tool>
+    </article>
+    <div className="controls" role="group" aria-label="Sterowanie kamerą">
+      <Tool label="Oddal" disabled={!loaded} onClick={() => zoom(1.22)}><Minus /></Tool>
+      <Tool label="Przybliż" disabled={!loaded} onClick={() => zoom(.82)}><Plus /></Tool>
+      <Tool label="Automatyczny obrót" disabled={!loaded} aria-pressed={rotating} onClick={() => setRotating(!rotating)}><Rotate3D /></Tool>
+      <Tool label="Przywróć widok" disabled={!loaded} onClick={restore}><RotateCcw /></Tool>
+      {(id === 'auto' || portrait) && <button className="detail" disabled={!loaded} aria-pressed={view !== 'full'}
+        onClick={() => { setRotating(false); setView(view === 'full' ? (portrait ? 'portrait' : 'rear') : 'full') }}>
+        {portrait ? <UserRound /> : <Car />}{view !== 'full' ? 'Całość' : portrait ? 'Portret' : 'Tył Astry'}
+      </button>}
+    </div>
+    <nav aria-label="Wybierz miejsce">
+      {places.map(([slug, name], n) => <button key={slug} aria-pressed={index === n} onClick={() => select(n)}>
+        <img src={`/previews/${slug}.webp`} alt="" />{name}
+      </button>)}
+    </nav>
+  </main>
+}

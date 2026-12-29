@@ -64,10 +64,10 @@ if home or school:
   for z in [1.32,1.761]:
    box((-.438,1.16,z),(1.712,.289,.036),wood)
    for i in range(19):book(-1.201+i*.048,1.139,z+.019)
-  box((.933,1.274,1.531),(.858,.05,1.123),black)
-  box((.933,1.245,1.531),(.804,.014,1.067),white)
-  oval((.933,1.23,1.648),(.319,.012,.319),'b84e2a')
-  for i in range(8):box((.933,1.211,1.123+i*.044),(.664,.01,.017),'24403f')
+  box((.933,1.208,1.531),(.858,.05,1.123),black)
+  box((.933,1.179,1.531),(.804,.014,1.067),white)
+  oval((.933,1.164,1.648),(.319,.012,.319),'b84e2a')
+  for i in range(8):box((.933,1.145,1.123+i*.044),(.664,.01,.017),'24403f')
  else:
   box((0,1.244,1.56),(2.944,.095,1.411),wood)
   box((0,1.188,1.56),(2.872,.037,1.338),'284b42')
@@ -81,34 +81,8 @@ if home or school:
    for i in range(16):box((k*.114,-.447+i*.016,.769),(.194,.001,.001),'57849a',0)
   cyl((.172,-.341,.776),(.276,-.465,.776),.006,'253ea3')
   for i in range(3):box((-.511,-.508,.77+i*.038),(.245,.321,.036),colors[i])
-if store:
- green='146346'
- box((0,1.218,1.189),(3.431,.142,2.361),green)
- text('Żabka',(0,1.102,2.141),.349,white)
- for i in range(4):
-  z=.22+i*.447
-  box((0,.962,z),(3.334,.408,.043),white)
-  for j in range(18):
-   x=(j-8.5)*.179;c=colors[(j//3+i)%6]
-   box((x,.751,z),(.08,.013,.034),'e8bb5e')
-   if i%2:
-    cyl((x,.913,z+.025),(x,.913,z+.262),.059,c,16)
-    cyl((x,.913,z+.256),(x,.913,z+.336),.024,c,16)
-    cyl((x,.913,z+.321),(x,.913,z+.352),.026,white,16)
-    cyl((x,.913,z+.095),(x,.913,z+.193),.06,white,16)
-   else:
-    box((x,.911,z+.156),(.141,.176,.266),c)
-    box((x,.816,z+.197),(.114,.007,.061),white)
-    box((x,.813,z+.112),(.079,.007,.009),white)
- box((0,-.673,.471),(3.165,.655,.942),green,.031)
- box((0,-.673,.953),(3.226,.703,.069),trim,.03)
- text('Żabka',(-.76,-1.007,.519),.283,white)
- box((.699,-.62,1.006),(.272,.221,.038),black)
- cyl((.699,-.62,1.01),(.699,-.62,1.256),.038,steel)
- box((.699,-.62,1.295),(.416,.064,.276),trim,.016)
- box((.699,-.654,1.295),(.359,.009,.214),'203237')
- text('12,99 zł',(.699,-.662,1.293),.067,'b2d8ab')
- for i in range(3):box((-.85+i*.178,-.672,1.101),(.133,.151,.221),colors[i])
+if store:run('groceries')
+
 if gym:
  for k in [-1,1]:
   x=k*.58
@@ -137,29 +111,120 @@ if scene in ['gory','nieznana']:
  def height(x,y):
   a=fractal(V((x*1.6,y*1.6,1)),.9,2,5)
   return max(0,y+.031)*(.9+.42*sin(x*3.1)+.43*a)+a*.125*min(1,x*x+y*y) if mountain else -.009
- n=136;vs=[];faces=[]
+ n=158;vs=[];faces=[]
  for i in range(n+1):
   for j in range(n+1):
    x=3.88*(i/n-.5);y=2.86*(j/n-.5);vs.append((x,y,height(x,y)))
    if i*j:
     a=i*(n+1)+j;faces.extend([(a-n-2,a-1,a),(a-n-2,a,a-n-1)])
- a=mesh(vs,faces,'656355',False)
+ a=mesh(vs,faces,'656355',True)
  for c in ['807566','dddcd6','565943','a39d92']:a.data.materials.append(mat(c))
  for p in a.data.polygons:
-  z=p.center.z;p.material_index=(2 if z>.99+rng(-.1,.1) and p.normal.z>.6 else 3 if z<.18 else 1 if p.normal.z>.65 else 0) if mountain else 0
+  z=p.center.z;p.material_index=(2 if z>.75+rng(-.1,.1) and p.normal.z>.38 else 3 if z<.18 else 1 if p.normal.z>.65 else 0) if mountain else 2
  for edge in [vs[:n+1],vs[-n-1:],vs[::n+1],vs[n::n+1]]:grid([edge,[(x,y,-.089) for x,y,z in edge]],'504b44')
  box((0,0,-.091),(3.88,2.86,.008),trim)
  if mountain:
-  for i in range(96):
-   x=rng(-1.81,1.81);y=rng(-1.31,.23);r=rng(.026,.145)
-   if abs(x)>.39:oval((x,y,height(x,y)),(r,r*.83,r*.65),pick(['625f56','767065','494943']),8)
   for k in [-1,1]:
-   cyl((.167*k,-.222,.989),(.432*k,-.504,.011),.009,steel)
-   cyl((.162*k,-.202,1.064),(.2*k,-.251,.907),.019,black)
- else:
-  cyl((.986,.308,0),(.986,.308,2.067),.036,steel)
-  for i,k in enumerate([-1,1,-1]):
-   z=1.386+i*.238
-   box((.986+.213*k,.26,z),(.88,.054,.2),wood)
-   text('?' if i==1 else '???',(.986+.213*k,.225,z),.141,white)
-  plant(-1.131,.686,1.375)
+   cyl((.191*k,-.183,.99),(.432*k,-.504,.011),.009,steel)
+   cyl((.187*k,-.162,1.076),(.207*k,-.212,.912),.019,black)
+
+
+def wall_clock(x,y,z,r):
+ cyl((x,y,z),(x,y-.035,z),r,black,48)
+ cyl((x,y-.035,z),(x,y-.039,z),r*.92,white,48)
+ for a in angles(12):
+  tube([(x+sin(a)*d*r,y-.041,z+cos(a)*d*r) for d in [.73,.86]],.003,trim)
+ for dx,dz in [(.49,.29),(-.54,.48)]:tube([(x,y-.044,z),(x+dx*r,y-.044,z+dz*r)],.005,black)
+
+if home:
+ # Slatted oak wall, upholstered bed, bedding and woven floor rug
+ box((.98,1.283,1.23),(1.49,.044,2.46),trim)
+ for i in range(24):box((.272+i*.062,1.248,1.23),(.042,.046,2.46),pick(['bd9065','af8156','b58861']))
+ box((1.26,.156,.174),(.88,1.96,.31),'323638',.052)
+ box((1.26,1.084,.52),(.885,.098,.95),'424647',.047)
+ def bedding(y,z,w,d,h,c,power,tilt=0):
+  def rounded(a):return copysign(abs(a)**power,a)
+  def point(t,u):
+   x=rounded(cos(t))*rounded(sin(u))
+   v=rounded(sin(t))*rounded(sin(u))
+   ripple=.005*sin(x*17+v*3)*cos(v*9+x)*sin(u)
+   return (1.26+w*x,y+d*v,z-h*rounded(cos(u))+tilt*v+ripple)
+  grid([[point(t,pi*u) for t in angles(64)] for u in steps(28)],c,True)
+ bedding(.119,.393,.428,.913,.093,'e2ddce',.16)
+ bedding(.74,.563,.347,.216,.088,'f6f0df',.49,.045)
+ bedding(-.154,.497,.447,.682,.076,'526360',.19)
+ bedding(-.521,.575,.452,.191,.026,'b66b3c',.16)
+ for i in range(4):
+  tube([(1.26+x,-.657+i*.018,.601+.002*cos(x*18)) for x in [u*.77-.385 for u in steps(32)]],.003,'e8bc83',6)
+ box((-.18,-.21,.009),(1.94,1.97,.016),'3a4045')
+ for i in range(2):
+  for k in [-1,1]:
+   box((-.18+k*(.925-i*.033),-.21,.018),(.009,1.91,.002),'acaa9d',0)
+   box((-.18,-.21+k*(.95-i*.033),.018),(1.86,.009,.002),'acaa9d',0)
+ # Desktop tower with ring fans
+ box((-.997,-.45,.31),(.292,.51,.592),black,.018)
+ for z in [.186,.44]:
+  cyl((-.997,-.713,z),(-.997,-.719,z),.107,trim)
+  for r in [.087,.097]:tube([(-.997+r*cos(t),-.722,z+r*sin(t)) for t in angles(36)+[0]],.004,'54b6bd')
+ for k in [-1,1]:
+  box((k*.216,.521,.948),(.067,.114,.713),black,.033).rotation_euler.x=-.12
+  box((k*.297,.21,.671),(.074,.329,.046),black,.021)
+  cyl((k*.297,.24,.43),(k*.297,.24,.663),.016,steel)
+ box((0,.565,1.211),(.433,.117,.257),trim,.052)
+ box((0,.492,1.194),(.303,.072,.126),'444949',.034)
+ for j in range(4):box((-.416,-.624,1.136+j*.012),(.38,.014,.006),'485058')
+ wall_clock(-1.405,1.295,2.218,.146)
+
+if school:
+ wall_clock(1.554,1.211,2.303,.129)
+ for i in range(11):
+  box((0,1.165,1.008+i*.105),(2.81,.002,.0017),'537166',0)
+ for i in range(26):box((-1.3125+.105*i,1.165,1.56),(.0017,.002,1.288),'537166',0)
+ for i in range(4):cyl((-.94+.116*i,1.104,.936),(-.854+.116*i,1.104,.936),.009,[white,'dba7a0','eec97b','86bbb9'][i])
+ box((.86,1.099,.954),(.184,.072,.056),'baa075')
+ text('x = -b / 2a',(-.742,1.155,1.547),.108,'e6d697')
+ for i in range(13):box((-1.563,-.72+i*.118,.397),(.089,.089,.581),white,.021)
+ for k in [-1,1]:
+  x=k*1.216
+  box((x,.602,.736),(.834,.534,.043),'cca87a')
+  for dx in [-.338,.338]:
+   for y in [.399,.805]:cyl((x+dx,y,.012),(x+dx,y,.721),.021,'30544c')
+  box((x,.64,.771),(.294,.195,.026),colors[1+k])
+
+if gym:
+ for z in [.064,.879,2.426]:box((-1.69,0,z),(.081,2.734,.076),black)
+ for y in [-1.33,-.45,.45,1.33]:box((-1.69,y,1.248),(.082,.066,2.413),black)
+ box((-1.69,0,.444),(.08,2.723,.837),'b6aea2')
+ for i in range(19):box((-1.589,-1.093+i*.12,.476),(.119,.095,.624),white,.018)
+ wall_clock(1.38,1.269,1.921,.191)
+ for k in [-1,1]:
+  for j in range(3):
+   z=.039+j*.066
+   cyl((k*1.202,-.557,z-.032),(k*1.202,-.557,z+.032),.205,black,44)
+   cyl((k*1.202,-.557,z+.032),(k*1.202,-.557,z+.034),.054,steel)
+   cyl((k*1.202,-.557,z+.034),(k*1.202,-.557,z+.035),.029,trim)
+  for r in [.083,.136,.18]:
+   tube([(1.202*k+r*cos(t),-.557+r*sin(t),.206) for t in angles(40)+[0]],.004,trim)
+  for j in range(8):
+   x=(j-3.5)*.353
+   for z in [.313,.841]:
+    tube([(x+k*.147,1.041+.069*cos(t),z+.112+.069*sin(t)) for t in angles(16)+[0]],.003,'666a6c')
+if scene in ('gory','nieznana'):
+ snow='edece6'
+ run('alpine')
+ x=.983 if mountain else .986
+ y=-.309 if mountain else .308
+ cyl((x,y,0),(x,y,1.499 if mountain else 2.071),.044,'705038',12)
+ for i,k in enumerate([-1,1] if mountain else [-1,1,-1]):
+  z=(1.143 if mountain else 1.386)+i*.238
+  for dx in [-.021,.021]:cyl((x+dx,y-.085,z+.056),(x+dx,y-.091,z+.056),.007,steel,8)
+  c=['2675ad','d99b12','ad2828'][i]
+  box((x+.073*k,y-.062,z),(.738,.044,.168),snow)
+  mesh([(x+k*.442,y-.086,z-.084),(x+k*.554,y-.086,z),(x+k*.442,y-.086,z+.084)],[(0,1,2)],c)
+  text((['Hala Gąsienicowa','Kuźnice'][i] if mountain else ['???','?','???'][i]),(x+.07*k,y-.089,z),.071 if mountain else .11,black)
+ for j in range(3):cyl((x,y,.729+j*.034),(x,y,.764+j*.034),.045,white if j!=1 else 'a32924',12)
+ for i in range(44):
+  x=pick([-1,1])*rng(.65,1.78);y=rng(-1.26,.04)
+  oval((x,y,height(x,y)),(rng(.067,.234),rng(.08,.226),rng(.022,.082)),snow,10)
+
+if home or school or gym:run('interiors')

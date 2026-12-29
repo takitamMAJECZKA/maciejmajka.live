@@ -1,39 +1,122 @@
-﻿*{box-sizing:border-box}
-body{margin:0;color:#242042;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% 43%,#fff 0%,#f3f1ff 49%,#e6e2fc)}
-main{height:100dvh;min-height:640px;display:flex;flex-direction:column;text-align:center;padding:clamp(18px,3vh,36px) 4vw}
-header,strong,aside,p,span,nav,button{display:flex;align-items:center;justify-content:center}
-header{justify-content:space-between}
-strong{font-size:23px;letter-spacing:-1.1px;font-weight:900}
-b,h1{color:#6842eb}
-span{background:#6945ea;color:white;width:39px;height:39px;border-radius:13px;margin-right:10px;transform:rotate(-8deg)}
-aside{background:#ffffffab;border:1px solid white;padding:10px 16px;border-radius:30px;font-weight:bold;font-size:13px;gap:10px}
-i{background:#885aff;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #ede6ff}
-section{font-size:clamp(19px,2.7vh,30px);letter-spacing:-.04em;font-weight:700;margin-top:1vh}
-h1{font-size:clamp(49px,8vh,94px);line-height:1.04;margin:4px 0 0;letter-spacing:-.065em;font-weight:900}
-article{flex:1;min-height:0;position:relative}
-button{color:inherit;border:1px solid #fff;background:#ffffffce;cursor:pointer;box-shadow:0 5px 15px #39216b0d;transition:.2s}
-article button{position:absolute;bottom:5%;right:10%;width:44px;height:44px;border-radius:50%}
-p,small{color:#635f83;font-size:14px}
-p{gap:7px;margin:6px 0 2.5vh}
-p svg{width:17px}
-p svg+svg{margin-left:18px}
-nav{gap:10px}
-nav button{flex-direction:column;gap:9px;font-size:15px;font-weight:700;width:min(12vw,128px);height:clamp(76px,10vh,102px);border-radius:20px}
-nav svg{width:27px;height:27px}
-button:hover{transform:translateY(-3px);background:white}
-button[aria-pressed=true]{background:#6842eb;border-color:#7854ef;color:white;box-shadow:0 7px 20px #613ada47}
-small{display:block;margin-top:2.5vh}
-@media(max-width:800px){
-main{padding:16px 3vw;min-height:620px}
-strong{font-size:17px}span{width:31px;height:31px;margin-right:6px}
-aside{font-size:11px;padding:8px 10px}
-section{margin-top:24px}h1{font-size:11vw}
-nav{flex-wrap:wrap;gap:7px}
-nav button{width:23%;height:64px;font-size:12px;gap:4px;border-radius:14px}
-nav svg{width:22px}
-p{font-size:0;margin:0 0 12px;gap:0}p svg{display:none}
-p:after{content:"Obracaj palcem • Przybliżaj dwoma palcami";font-size:12px}
-article button{bottom:0;right:1%;width:36px;height:36px}
-small{font-size:12px;margin:15px auto 0}
+﻿@import '@fontsource-variable/manrope';
+
+* { box-sizing: border-box }
+:root {
+  --ink: #202222;
+  --accent: #ea4f21;
+  --muted: #606360;
+  --line: #22241d18;
+  --glass: #ffffffc9;
 }
-article output{position:absolute;inset:48% 0 auto;pointer-events:none}
+body {
+  margin: 0;
+  background: #f5f4ef;
+  color: var(--ink);
+  font-family: 'Manrope Variable', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  isolation: isolate;
+  position: relative;
+  height: 100dvh;
+  min-height: 610px;
+  padding: clamp(18px, 3.6vh, 40px) 4vw max(3.2vh, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, #fff 0%, #fbfaf6 42%, transparent 76%);
+}
+main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#46403327 .8px, transparent .95px) center / 20px 20px;
+  mask-image: radial-gradient(ellipse at center, transparent 20%, #000 65%, transparent 88%);
+}
+header, strong, aside, button, .controls, nav { display: flex; align-items: center }
+header { justify-content: space-between }
+strong { font-size: 23px; letter-spacing: -.055em; font-weight: 800 }
+strong svg { margin-right: 7px; color: var(--accent); transform: rotate(12deg) }
+b { color: var(--accent); font-weight: inherit }
+aside {
+  gap: 8px; padding: 8px 14px; font-size: 13px;
+  color: #52544f; font-weight: 700;
+  border: 1px solid var(--line); border-radius: 30px;
+}
+section { margin-top: 1vh; font-size: clamp(16px,2.1vh,21px); color: var(--muted); font-weight: 600; letter-spacing: -.03em }
+h1 { margin: .06em 0 0; font-size: clamp(54px,9vh,115px); color: var(--ink); letter-spacing: -.077em; line-height: 1.12; font-weight: 800 }
+article { flex: 1; position: relative; min-height: 0; margin: 0 auto; width: min(100%, 1160px) }
+article canvas { cursor: grab; touch-action: none }
+article canvas:active { cursor: grabbing }
+.loading, .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none }
+.loading .still { opacity: .58 }
+.loading span { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%); background: white; border-radius: 24px; padding: 9px 16px; font-size: 14px; font-weight: 700 }
+button {
+  background: transparent; padding: 0; border: 0; color: inherit; font: inherit;
+  cursor: pointer; justify-content: center; min-height: 44px; min-width: 44px;
+  transition: background .18s, color .18s, box-shadow .18s;
+}
+button:focus-visible { outline: 3px solid #ae3714; outline-offset: 3px }
+button:disabled { opacity: .4; cursor: default }
+article button {
+  position: absolute; border-radius: 50%; border: 1px solid var(--line); background: var(--glass);
+  width: 56px; height: 56px; top: 50%; transform: translateY(-50%);
+  box-shadow: 0 5px 16px #473c2908;
+}
+.prev { left: 4% }
+.next { right: 4% }
+.controls {
+  margin: 0 auto clamp(13px,2.4vh,30px);
+  border-radius: 32px; border: 1px solid var(--line);
+  padding: 3px; background: var(--glass);
+}
+.controls svg { width: 19px; height: 19px }
+.controls button { border-radius: 24px }
+.controls button[aria-pressed=true] { color: white; background: var(--ink) }
+.controls .detail { gap: 6px; padding: 0 14px; font-size: 13px; font-weight: 750 }
+nav {
+  align-self: center; width: min(100%, 882px); gap: 5px;
+  padding: 7px; background: #ffffffdb; border: 1px solid #fff;
+  border-radius: 26px; box-shadow: 0 12px 40px #46372010, 0 2px 6px #46372009, 0 0 0 1px #34250e0a;
+}
+nav button {
+  min-width: 0; flex: 1; border-radius: 19px; flex-direction: column;
+  gap: 4px; font-size: 14px; font-weight: 750; padding: 7px 0 10px;
+}
+nav img {
+  display: block; width: 88%; height: clamp(42px,6.8vh,78px); object-fit: contain;
+  filter: drop-shadow(0 3px 2px #33271123); transition: transform .2s ease-out;
+}
+nav button[aria-pressed=true] { background: #fff0e8; color: #ae3510; box-shadow: inset 0 0 0 1.5px var(--accent) }
+@media (hover:hover) {
+  button:enabled:hover { background: #eeeae2 }
+  article button:hover { background: var(--ink); color: white }
+  nav button:hover img { transform: translateY(-3px) scale(1.05) }
+}
+@media (max-width:740px) {
+  main { padding: 16px 3.5vw max(14px, env(safe-area-inset-bottom)); min-height: 620px }
+  strong { font-size: 18px }
+  strong svg { width: 24px; margin-right: 4px }
+  aside { font-size: 12px; padding: 6px 9px; gap: 5px }
+  section { margin-top: clamp(12px,3.8vh,40px) }
+  h1 { font-size: min(12vw, 65px) }
+  article button { width: 44px; height: 44px; top: calc(100% + 26px) }
+  article button svg { width: 19px }
+  .prev { left: 0 }
+  .next { right: 0 }
+  .controls { margin-bottom: 16px; max-width: calc(100% - 96px) }
+  .controls .detail { font-size: 12px; padding: 0 7px; white-space: nowrap }
+  .detail svg { display: none }
+  nav { flex-wrap: wrap; justify-content: center; padding: 5px; gap: 3px; border-radius: 22px }
+  nav button { flex: 0 0 calc(25% - 3px); border-radius: 16px; font-size: 12px; gap: 2px; padding: 4px 0 6px }
+  nav img { height: clamp(32px,5.1vh,50px) }
+}
+@media (max-width:370px) {
+  .controls button:nth-child(3) { display:none }
+  aside svg { display:none }
+  nav button { font-size: 11px }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, nav img { transition: none }
+}

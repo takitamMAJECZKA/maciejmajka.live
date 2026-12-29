@@ -34,6 +34,7 @@ def oval(p,d,c,n=20):
 def box(p,d,c,r=.006):
  bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
  for v in bm.verts:v.co=V([a*k for a,k in zip(v.co,d)])
+ bm.normal_update()
  if r:bmesh.ops.bevel(bm,geom=list(bm.edges),offset=min(r,min(d)*.48),segments=3,affect='EDGES')
  data=b.data.meshes.new(c);bm.to_mesh(data);bm.free()
  a=add(data,c);a.location=p;return a
@@ -63,10 +64,11 @@ def render(pos,target,scale,label,width=640):
  cam.rotation_euler=(V(target)-V(pos)).to_track_quat('-Z','Y').to_euler()
  cam.data.clip_end=2000
  cam.data.lens=36*(V(target)-V(pos)).length/scale
- s.render.resolution_x=width;s.render.resolution_y=int(width*(.57 if car else .86));s.render.resolution_percentage=100
+ s.render.resolution_x=width;s.render.resolution_y=int(width*(.83 if label=='hatch' else .57 if car else .86));s.render.resolution_percentage=100
  s.render.filepath=os.path.abspath('renders/'+label+'.png');b.ops.render.render(write_still=True)
  b.data.objects.remove(cam,do_unlink=True)
 def run(file):exec(compile(open(file+'.py',encoding='utf-8-sig').read(),file+'.py','exec'),globals())
+run('surfaces')
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for scene in 'auto dom szkola praca silownia gory nieznana'.split():
  if args and scene not in args:continue
@@ -87,20 +89,41 @@ for scene in 'auto dom szkola praca silownia gory nieznana'.split():
   for a in parts:a.select_set(True)
   b.context.view_layer.objects.active=parts[0]
   b.ops.object.join()
+  map_surfaces(b.context.object)
  if 'draft' not in args:
-  b.ops.export_scene.gltf(filepath=os.path.abspath('public/models/'+scene+'.glb'),export_apply=True,export_animation_mode='ACTIVE_ACTIONS')
+  destination=os.path.abspath('public/models/'+scene+'.glb')
+  with TemporaryDirectory(dir=os.path.dirname(destination)) as staging:
+   output=os.path.join(staging,scene+'.glb')
+   b.ops.export_scene.gltf(filepath=output,export_apply=True,export_meshopt_compression_enable=True,export_animation_mode='ACTIVE_ACTIONS')
+   os.replace(output,destination)
+ if 'export-only' in args:continue
  s.render.engine='CYCLES';s.cycles.samples=5 if 'draft' in args else 14;s.cycles.use_denoising=True
  s.world.use_nodes=True;nt=s.world.node_tree;env=nt.nodes.new('ShaderNodeTexEnvironment')
  env.image=b.data.images.load(os.path.join(b.utils.resource_path('LOCAL'),'datafiles/studiolights/world/courtyard.exr'),check_existing=True)
- bg=nt.nodes.get('Background');nt.links.new(env.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.85
- s.render.film_transparent=False
- b.ops.object.light_add(type='AREA',location=(1,-3,5));light=b.context.object;light.data.energy=310;light.data.size=4
- box((0,0,-.055 if car else -.145),(15000,15000,.1),'858483')
+ bg=nt.nodes.get('Background')
+ nt.links.new(env.outputs[0],bg.inputs[0])
+ bg.inputs[1].default_value=.48
+ s.render.film_transparent=True
+ s.render.image_settings.color_mode='RGBA'
+ def softbox(position, power, width, height, color):
+  b.ops.object.light_add(type='AREA',location=position)
+  lamp=b.context.object
+  lamp.rotation_euler=(V((0,0,.92))-lamp.location).to_track_quat('-Z','Y').to_euler()
+  lamp.data.shape='RECTANGLE'
+  lamp.data.size=width
+  lamp.data.size_y=height
+  lamp.data.color=color
+  lamp.data.energy=power
+ softbox((2,-3.6,5.6),590,4.8,2.4,(1,.94,.86))
+ softbox((-3.9,-2.1,2.8),245,2,3.8,(.82,.91,1))
+ softbox((-.6,3.1,4.8),480,4.7,1.1,(1,.98,.95))
+ floor_panel=box((0,0,-.055 if car else -.145),(100,100,.1),'858483',0)
+ floor_panel.visible_camera=False
  if car:
   render((3.3,-7,2.1),(0,0,.72),4.96,'auto',900)
   render((-3,6,1.85),(0,0,.72),5,'rear',900)
   render((7.5,2.8,2.2),(0,0,.59),5.27,'front',760)
-  render((-7.5,-2.8,2.2),(0,0,.59),5.27,'hatch',760)
+  render((-5.66,-1.23,1.72),(-1.47,0,.772),2.98,'hatch',1060)
  else:
   render((3.55,-6.5,2.85),(0,0,1.12),5.24,scene,840)
   if scene=='gory':render((.48,-1.52,1.69),(0,0,1.54),.65,'maciej',720)
